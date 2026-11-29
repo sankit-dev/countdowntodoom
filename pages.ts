@@ -86,6 +86,7 @@ function shell(o: { site: string; path: string; title: string; description: stri
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NS78CJ3F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="https://analytics.sankitbuilds.xyz/script.js" data-website-id="d60fa234-3841-4630-a874-13b0472b70f6"></script>
 ${ld}
 </head>
 <body>

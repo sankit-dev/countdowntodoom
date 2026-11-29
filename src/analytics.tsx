@@ -7,6 +7,9 @@ import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 // Google: the Google tag snippet (container GTM-NS78CJ3F) sits at the top of
 // <head> in index.html and countdown/index.html, exactly as Google provides it.
 // To change or remove Google, edit it in both files.
+//
+// Self-hosted analytics (analytics.sankitbuilds.xyz): its script tag sits in the
+// same <head>s, and in the guide pages' shell in pages.ts.
 
 type Gtag = (...args: unknown[]) => void;
 declare global {
