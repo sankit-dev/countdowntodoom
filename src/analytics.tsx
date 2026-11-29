@@ -8,7 +8,7 @@ import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
 // <head> in index.html and countdown/index.html, exactly as Google provides it.
 // To change or remove Google, edit it in both files.
 //
-// Self-hosted analytics (analytics.sankitbuilds.xyz): its script tag sits in the
+// Umami (self-hosted at analytics.sankitbuilds.xyz): its script tag sits in the
 // same <head>s, and in the guide pages' shell in pages.ts.
 
 type Gtag = (...args: unknown[]) => void;
