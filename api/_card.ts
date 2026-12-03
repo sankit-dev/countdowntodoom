@@ -95,6 +95,8 @@ export async function render(origin: string, node: Node, cacheSeconds: number) {
   return new Response(new Uint8Array(jpg), {
     headers: {
       "Content-Type": "image/jpeg",
+      // The GitHub Pages copy of the site fetches the card from here.
+      "Access-Control-Allow-Origin": "*",
       // Days left changes daily, so cache for an hour at most.
       "Cache-Control": `public, max-age=${cacheSeconds}, s-maxage=${cacheSeconds}, stale-while-revalidate=86400`,
     },

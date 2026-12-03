@@ -65,7 +65,10 @@ export const shareQuery = (s: Shared) =>
   `ready=${s.pct}${s.count === null ? "" : `&e=${s.count}`}${TIER_KEY[s.tier] ? `&t=${TIER_KEY[s.tier]}` : ""}${s.region === "IN" ? "" : `&r=${s.region.toLowerCase()}`}`;
 export const shareUrl = (s: Shared) => `${SITE_URL}/?${shareQuery(s)}`;
 /** Path of the share-card image for these numbers. */
-export const cardPath = (s: Shared) => `/api/card?${shareQuery(s)}`;
+// Where the server functions live: same site on Vercel; on hosts without them
+// (GitHub Pages), set VITE_API_ORIGIN at build time to the Vercel deployment.
+const API_ORIGIN: string = (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_ORIGIN) || "";
+export const cardPath = (s: Shared) => `${API_ORIGIN}/api/card?${shareQuery(s)}`;
 
 // ── Release dates ───────────────────────────────────────────────────────────
 // Avengers: Doomsday opens on different days around the world. India is 17 Dec

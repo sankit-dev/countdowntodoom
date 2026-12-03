@@ -110,3 +110,13 @@ plus the server functions in `api/`.
 
 For a custom domain, add it in the Vercel project's **Settings → Domains**,
 then update `SITE` in `seo.ts`.
+
+A second copy is published to GitHub Pages
+(https://sankit-dev.github.io/countdowntodoom/) by
+`.github/workflows/pages.yml` on every push to `main`. In the repository's
+**Settings → Pages**, the source must be **GitHub Actions**. Pages serves the
+site from `/countdowntodoom/`, so the workflow runs `scripts/pages-base.mjs`
+to point root-absolute links there. Pages has no server functions: the share
+card is fetched from the Vercel deployment (`VITE_API_ORIGIN`), and share-link
+previews and the country cookie only work on Vercel. Canonical URLs still point
+to Vercel.
