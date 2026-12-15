@@ -197,7 +197,7 @@ export const TITLES: Title[] = [
     "You meet Marvel's first family in their own universe, and the mid-credits scene is the first time we see Doctor Doom. Very important, watch it."),
   t("brand-new-day", "Spider-Man: Brand New Day", 2026, "film", 6, "street", 135, 8, [DOOM_ID],
     "This is the last movie before Doomsday, with Peter Parker on his own in a world that has forgotten him."),
-  { ...t("visionquest", "VisionQuest", 2026, "series", 6, "multiverse", 360, 7, [DOOM_ID],
+  { ...t("visionquest", "VisionQuest", 2026, "series", 6, "multiverse", 360, 6, [DOOM_ID],
     "The only show with Doctor Doom in it: the finale's post-credits scene has Doom pulling Wanda out of the rubble, straight into Doomsday. Short on time? Watch that scene at least."),
     poster: "posters/visionquest.jpg" }, // our own copy of the official poster
 
