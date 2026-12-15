@@ -303,8 +303,6 @@ h1, h2, h3, h4, p { margin: 0; }
 .progress span { font: 600 13px/1.3 var(--cond); color: var(--dim); }
 .progress span b { font: condensed 800 26px/0.8 var(--num); color: var(--ink); margin-right: 2px; }
 .progress em { font: condensed 800 26px/0.8 var(--num); font-style: normal; color: var(--doom); }
-.progress-share { align-self: center; padding: 7px 12px; font: 600 14px/1 var(--body); color: var(--doom); border: 1px solid rgba(212, 179, 106, 0.45); white-space: nowrap; transition: background 0.2s, color 0.2s; }
-.progress-share:hover { background: var(--doom); color: #15110a; }
 .progress-bar { grid-column: 1 / -1; height: 6px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
 .progress.full span, .progress.full span b { color: var(--doom); }
 .mark { position: absolute; z-index: 4; width: 26px; height: 26px; display: grid; place-items: center; font: 700 13px/1 var(--body); color: rgba(255, 255, 255, 0.75); background: rgba(6, 8, 7, 0.72); border-left: 1px solid rgba(255, 255, 255, 0.25); border-bottom: 1px solid rgba(255, 255, 255, 0.25); transition: background 0.2s, color 0.2s, transform 0.2s; }
@@ -892,4 +890,82 @@ html[data-lock="all"], html[data-lock="all"] body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── "How doom-ready are you?" (src/components/ReadyCta.tsx) ─────────────── */
+.ready-ring { position: relative; flex: none; display: grid; place-items: center; }
+.ready-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ready-ring circle { fill: none; stroke-width: 3; }
+.ready-ring-track { stroke: rgba(255, 255, 255, 0.14); }
+.ready-ring-fill { stroke: var(--doom); stroke-linecap: round; transition: stroke-dashoffset 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ready-ring > b { font: condensed 800 13px/1 var(--num); }
+.ready-ring > b small { font-size: 0.7em; margin-left: 1px; color: var(--muted); }
+
+/* Hero: a ticket under the two buttons. */
+.hero-ready { display: flex; align-items: center; gap: 14px; width: min(100%, 520px); padding: 12px 12px 12px 14px; text-align: left;
+  background: rgba(6, 8, 7, 0.72); border: 1px solid rgba(212, 179, 106, 0.5); box-shadow: 4px 4px 0 rgba(212, 179, 106, 0.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: border-color 0.2s, transform 0.15s; }
+.hero-ready .ready-ring > b { font-size: 16px; }
+.hero-ready-text { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.hero-ready-text b { font: 700 18px/1.15 var(--body); color: var(--ink); }
+.hero-ready-text small { font: 500 14px/1.3 var(--body); color: var(--muted); }
+.hero-ready-go { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; font: 700 15px/1 var(--body); background: var(--doom); color: #15110a; }
+.hero-ready:active { transform: scale(0.98); }
+@media (hover: hover) { .hero-ready:hover { border-color: var(--doom); } .hero-ready:hover .hero-ready-go { background: #e2c78a; } }
+
+/* Laptops: score button in the top bar. */
+.nav-ready { display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 14px 0 6px; font: 600 14px/1 var(--body); color: var(--doom); border: 1px solid rgba(212, 179, 106, 0.5); white-space: nowrap; transition: background 0.2s, color 0.2s; }
+.nav-ready .ready-ring > b { font-size: 10px; }
+.nav-ready .ready-ring > b small { display: none; }
+.nav-ready.on { background: var(--doom); color: #15110a; border-color: var(--doom); }
+.nav-ready.on .ready-ring-track { stroke: rgba(21, 17, 10, 0.2); }
+.nav-ready.on .ready-ring-fill { stroke: #15110a; }
+.nav-ready.on .ready-ring > b { color: #15110a; }
+@media (hover: hover) { .nav-ready:hover { background: var(--doom); color: #15110a; } .nav-ready.on:hover { background: #e2c78a; } }
+
+/* Phones: a bar at the bottom once the hero is gone. Hidden on laptops. */
+.ready-dock { display: none; }
+
+/* Watch order: the share button next to the count. */
+.progress-share { align-self: center; display: inline-flex; align-items: center; gap: 10px; padding: 5px 14px 5px 6px; text-align: left; white-space: nowrap;
+  background: var(--doom); color: #15110a; border: 1px solid var(--doom); box-shadow: 3px 3px 0 rgba(212, 179, 106, 0.25); transition: background 0.2s; }
+.progress .progress-share > span { display: grid; gap: 2px; font: 700 15px/1 var(--body); color: #15110a; }
+.progress-share > span small { font: 600 10px/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
+.progress-share .ready-ring-track { stroke: rgba(21, 17, 10, 0.2); }
+.progress-share .ready-ring-fill { stroke: #15110a; }
+.progress-share .ready-ring > b { font-size: 11px; color: #15110a; }
+.progress-share .ready-ring > b small { display: none; }
+@media (hover: hover) { .progress-share:hover { background: #e2c78a; } }
+
+/* Coach: after "How doom-ready are you?" with nothing ticked, show where to tick. */
+.coach-tip { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 4px 0 0; padding: 14px 16px; font: 500 15px/1.4 var(--body); color: var(--muted);
+  background: rgba(212, 179, 106, 0.08); border: 1px solid rgba(212, 179, 106, 0.45); border-left: 3px solid var(--doom); animation: fadeUp 0.4s ease-out both; }
+.progress .coach-tip span { font: inherit; color: inherit; }
+.progress .coach-tip b { font-family: var(--body); font-weight: 700; font-stretch: normal; font-size: inherit; line-height: inherit; margin: 0; color: var(--ink); }
+.coach-tip i { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font: 700 15px/1 var(--body); font-style: normal; background: var(--doom); color: #15110a; animation: tickPulse 1.4s ease-in-out infinite; }
+.coaching .mark:not(.on), .coaching .wo-tick:not(.on)::before { animation: tickPulse 1.4s ease-in-out infinite; border-color: var(--doom); color: var(--doom); }
+@keyframes tickPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(212, 179, 106, 0.55); } 50% { box-shadow: 0 0 0 7px rgba(212, 179, 106, 0); } }
+
+@media (max-width: 720px) {
+  .nav-ready { display: none; }
+  .hero-ready { gap: 12px; padding: 10px; width: min(100%, 360px); }
+  .hero-ready .ready-ring { width: 44px !important; height: 44px !important; }
+  .hero-ready .ready-ring > b { font-size: 13px; }
+  .hero-ready-text b { font-size: 16px; }
+  .hero-ready-text small { font-size: 13px; }
+  .hero-ready-go { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .hero-ready-go svg { width: 20px; height: 20px; }
+  .ready-dock { position: fixed; z-index: 46; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px;
+    background: rgba(12, 17, 14, 0.96); border: 1px solid rgba(212, 179, 106, 0.5); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 3px 3px 0 rgba(212, 179, 106, 0.18);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transform: translateY(calc(100% + 30px)); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ready-dock.show { transform: none; }
+  .ready-dock-text { display: grid; gap: 3px; flex: 1; min-width: 0; }
+  .ready-dock-text b { font: 700 15px/1.15 var(--body); color: var(--ink); }
+  .ready-dock-text small { font: 500 12px/1.2 var(--body); color: var(--muted); }
+  .ready-dock-go { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 16px; font: 700 15px/1 var(--body); background: var(--doom); color: #15110a; }
+  /* Leave room for the dock: lift the coffee cup above it. */
+  .coffee, .coffee.peek, .coffee:hover, .coffee:focus-visible { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .progress-share { padding: 4px 10px 4px 4px; gap: 8px; }
+  .progress-share > span { font-size: 14px; }
+  .coach-tip { font-size: 14px; padding: 12px; gap: 12px; }
 }

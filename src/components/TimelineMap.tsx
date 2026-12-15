@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { track } from "../analytics";
 import { BY_ID, DOOM_ID, TIER_LABEL, TITLES, Title, fmtMin, parentsOf, tierOf } from "../data";
 import type { Tier } from "../App";
@@ -6,6 +6,7 @@ import { Poster, usePosters } from "../posters";
 import { useGlow } from "../glow";
 import { Extras } from "./Extras";
 import { doomReady } from "../doomReady";
+import { ReadyRing } from "./ReadyCta";
 import { RELEASE, useRegion } from "../release";
 
 /** Poster glow on the map (see src/glow.ts). */
@@ -25,7 +26,6 @@ function ListArt({ id, src }: { id: string; src?: string }) {
   return <span className="row-art" style={style}><Poster src={src} /></span>;
 }
 
-const ShareCard = lazy(() => import("./ShareCard"));
 
 interface Props {
   selected: string | null;
@@ -35,6 +35,9 @@ interface Props {
   toggleWatched: (id: string) => void;
   tier: Tier;
   setTier: (t: Tier) => void;
+  /** Show where to tick (after "How doom-ready are you?" with nothing ticked). */
+  coach: boolean;
+  onShare: () => void;
 }
 
 const MIN_IMP: Record<Tier, number> = { essential: 7, recommended: 4, all: 0 };
@@ -77,9 +80,8 @@ function rounded(pts: Pt[], r: number) {
   return d + `L${last[0]} ${last[1]}`;
 }
 
-export function TimelineMap({ selected, focus, onSelect, watched, toggleWatched, tier, setTier }: Props) {
+export function TimelineMap({ selected, focus, onSelect, watched, toggleWatched, tier, setTier, coach, onShare }: Props) {
   const [region] = useRegion();
-  const [sharing, setSharing] = useState(false);
   const posters = usePosters();
   const stage = useRef<HTMLDivElement>(null);
   const stageW = useStageWidth(stage);
@@ -300,7 +302,7 @@ export function TimelineMap({ selected, focus, onSelect, watched, toggleWatched,
   const done = G.list.filter((t) => watched.has(t.id)).length;
 
   return (
-    <section id="timeline" className="tree-section">
+    <section id="timeline" className={`tree-section${coach && watched.size === 0 ? " coaching" : ""}`}>
       <header className="tree-head">
         <div>
           <h2>The watch order</h2>
@@ -321,19 +323,22 @@ export function TimelineMap({ selected, focus, onSelect, watched, toggleWatched,
           {done === G.list.length ? ". You're ready for Doomsday." : done === 0 ? ". Tick the corner of a poster once you've seen it." : ""}
         </span>
         {watched.size > 0 ? (
-          <button className="progress-share" onClick={() => { setSharing(true); track("share_card_clicked", { from: "watch_order" }); }}>
-            Share my score ↗
+          <button className="progress-share" onClick={onShare}>
+            <ReadyRing pct={doomReady(watched).pct} size={34} />
+            <span><small>Doom-ready</small>Share my score</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
         ) : <em>{Math.round((done / G.list.length) * 100)}%</em>}
         <div className="progress-bar" role="progressbar" aria-label="Watched in this view" aria-valuemin={0} aria-valuemax={G.list.length} aria-valuenow={done}>
           <i style={{ transform: `scaleX(${done / G.list.length})` }} />
         </div>
+        {coach && watched.size === 0 && (
+          <p className="coach-tip" role="status">
+            <i aria-hidden="true">✓</i>
+            <span><b>Tick everything you've already watched.</b> Your doom-ready score fills in as you go, then you can share it.</span>
+          </p>
+        )}
       </div>
-      {sharing && (
-        <Suspense fallback={null}>
-          <ShareCard ready={doomReady(watched)} watched={watched} tier={tier} onClose={() => setSharing(false)} />
-        </Suspense>
-      )}
 
       {/* What the coloured bar under each poster means. */}
       <div className="tier-key">
