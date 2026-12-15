@@ -760,12 +760,11 @@ h1, h2, h3, h4, p { margin: 0; }
 @keyframes steam { 50% { opacity: 0.35; transform: translateY(-1.5px); } }
 /* On first load it peeks out fully for a moment, then tucks in to just the cup. */
 .coffee.peek { transform: none; }
+/* Phones: just the cup, never sliding out. Tapping it opens the support popup. */
 @media (max-width: 720px) {
-  .coffee { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 8px 10px 8px 10px; gap: 10px; transform: translateX(calc(-100% + 42px)); }
-  .coffee.peek { transform: none; }
+  .coffee, .coffee.peek, .coffee:hover, .coffee:focus-visible { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 8px 10px; transform: none; }
   .coffee-cup { width: 22px; height: 28px; }
-  .coffee-text b { font-size: 15px; }
-  .coffee-text small { font-size: 12px; }
+  .coffee-text { display: none; }
 }
 
 /* "Enjoying the site?" card: slides in at the bottom right when the footer is in view. */

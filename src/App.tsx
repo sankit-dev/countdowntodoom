@@ -42,7 +42,8 @@ export default function App() {
   const [support, setSupport] = useState(false);
   const [sharing, setSharing] = useState(false);
   const footRef = useRef<HTMLElement>(null);
-  // The coffee tab shows in full for a few seconds, then tucks in to just the cup.
+  // The coffee tab shows in full for a few seconds, then tucks in to just the cup
+  // (on phones it is only ever the cup: see .coffee in styles.css).
   const [coffeePeek, setCoffeePeek] = useState(true);
   useEffect(() => { const t = setTimeout(() => setCoffeePeek(false), 4500); return () => clearTimeout(t); }, []);
   const openSupport = (from: string) => { setSupport(true); markNudgeDone(); track("support_open", { from }); };
