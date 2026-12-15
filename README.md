@@ -67,7 +67,8 @@ checkout, and crypto is a plain address with a QR code.
 - **Doom-ready %** (`src/doomReady.ts`): share of what matters you've actually
   watched — ticked titles only, weighted by importance². Different from the
   planner's "Ready by release", which also counts what your plan will cover.
-- `GET /api/card?ready=82&e=12` → the 1200×630 share card (JPEG). Drawn with
+- `GET /api/card?ready=82&e=12` → the 1200×630 share card (JPEG): the artwork in
+  `public/share-card.jpg` with the %, count and tagline drawn on top. Drawn with
   `@vercel/og` in `api/_card.ts`, converted to JPEG with `sharp` to stay small
   enough for WhatsApp previews. Fonts are the site's own, served from `public/fonts/`.
 - `/?ready=82&e=12` is routed by `middleware.ts` to `api/share.ts`, which

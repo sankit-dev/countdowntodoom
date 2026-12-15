@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { RegionNote, releaseAt, useRegion } from "../release";
 import { isPhone, useBackdrop } from "../backdrop";
 import { LoopVideo } from "./LoopVideo";
+import { HeroReady } from "./ReadyCta";
 
 // The opening is the hero itself: the background image comes up out of black
 // with a slow push-in, the wordmark arrives letter by letter, then the rest.
@@ -25,7 +26,7 @@ export function useCountdown() {
   };
 }
 
-export function Hero() {
+export function Hero({ ready, ticked, onReady }: { ready: number; ticked: number; onReady: () => void }) {
   const c = useCountdown();
   const pad = (n: number) => String(n).padStart(2, "0");
   const bg = useBackdrop(isPhone() ? `${BASE}phone-tapestry.jpg` : `${BASE}hero.jpg`);
@@ -76,6 +77,7 @@ export function Hero() {
             <a className="btn btn-primary" href="#timeline">See the watch order</a>
             <a className="btn cta-alt" href="#planner">Make me a watch plan</a>
           </div>
+          <HeroReady pct={ready} ticked={ticked} onGo={onReady} />
         </div>
       </div>
     </section>

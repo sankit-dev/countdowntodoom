@@ -15,6 +15,7 @@ import { SupportNudge, markNudgeDone } from "./components/SupportNudge";
 import { VisitorCount } from "./components/VisitorCount";
 import { CONTACT_EMAIL, SPONSORS, SPONSOR_SLOTS, X_HANDLE } from "./support";
 import { Sigil } from "./components/Sigil";
+import { NavReady, ReadyDock } from "./components/ReadyCta";
 import { PosterProvider } from "./posters";
 import { useScrollMotion } from "./motion";
 
@@ -42,7 +43,8 @@ export default function App() {
   const [support, setSupport] = useState(false);
   const [sharing, setSharing] = useState(false);
   const footRef = useRef<HTMLElement>(null);
-  // The coffee tab shows in full for a few seconds, then tucks in to just the cup.
+  // The coffee tab shows in full for a few seconds, then tucks in to just the cup
+  // (on phones it is only ever the cup: see .coffee in styles.css).
   const [coffeePeek, setCoffeePeek] = useState(true);
   useEffect(() => { const t = setTimeout(() => setCoffeePeek(false), 4500); return () => clearTimeout(t); }, []);
   const openSupport = (from: string) => { setSupport(true); markNudgeDone(); track("support_open", { from }); };
@@ -92,6 +94,26 @@ export default function App() {
   }, []);
   const ready = useMemo(() => doomReady(watched), [watched]);
 
+  // "How doom-ready are you?": nothing ticked yet → go to the watch order and
+  // show where to tick; otherwise open the share card.
+  const [coach, setCoach] = useState(false);
+  // Phones: the bottom bar shows once the hero's "How doom-ready" ticket has scrolled away.
+  const [pastTicket, setPastTicket] = useState(false);
+  useEffect(() => {
+    const el = document.querySelector(".hero-ready");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPastTicket(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => { if (watched.size > 0) setCoach(false); }, [watched.size]);
+  const goReady = (from: string) => {
+    track("ready_cta", { from, ticked: watched.size });
+    if (watched.size > 0) { setSharing(true); return; }
+    setCoach(true);
+    document.querySelector("#timeline .progress")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
     <PosterProvider>
       <header className="nav">
@@ -109,6 +131,7 @@ export default function App() {
           <a href="./countdown/">Countdown</a>
         </nav>
         <button className="nav-support" onClick={() => openSupport("nav")}>Support</button>
+        <NavReady pct={ready.pct} ticked={watched.size} onGo={() => goReady("nav")} />
         <span className={`nav-count${pastCountdown ? " on" : ""}`} aria-hidden={!pastCountdown}>
           {d > 0 ? (
             <>
@@ -121,7 +144,7 @@ export default function App() {
       </header>
 
       <main id="top">
-        <Hero />
+        <Hero ready={ready.pct} ticked={watched.size} onReady={() => goReady("hero")} />
         <TimelineMap
           selected={selected}
           focus={focus}
@@ -130,6 +153,8 @@ export default function App() {
           toggleWatched={toggleWatched}
           tier={tier}
           setTier={setTier}
+          coach={coach}
+          onShare={() => goReady("watch_order")}
         />
         <Story onSelect={select} />
         <Planner watched={watched} onSelect={select} />
@@ -210,6 +235,7 @@ export default function App() {
         onSelect={select}
         onClose={() => setSelected(null)}
       />
+      <ReadyDock pct={ready.pct} ticked={watched.size} onGo={() => goReady("dock")} show={pastTicket && !sharing && !support && !selected && !coach} />
       <Support open={support} onClose={() => setSupport(false)} />
       <SupportNudge target={footRef} onSupport={() => setSupport(true)} />
       <button className={`coffee${coffeePeek ? " peek" : ""}`} onClick={() => openSupport("coffee_tab")} aria-label="Buy me a coffee: keep this site alive">
