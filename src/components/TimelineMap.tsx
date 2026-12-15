@@ -366,6 +366,7 @@ export function TimelineMap({ selected, focus, onSelect, watched, toggleWatched,
                       {t.year} · {t.kind === "series" ? "Series" : t.kind === "film" ? "Film" : "Special"} · {fmtMin(t.min)}
                       <i>{TIER_LABEL[tier]}</i>
                     </span>
+                    <span className="row-why">{t.why}</span>
                   </span>
                 </button>
                 <button className={`wo-tick${seen ? " on" : ""}`} onClick={() => toggleWatched(t.id)} aria-pressed={seen}
