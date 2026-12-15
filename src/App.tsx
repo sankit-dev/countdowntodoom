@@ -12,6 +12,7 @@ import { Planner } from "./components/Planner";
 import { Story } from "./components/Story";
 import { Support } from "./components/Support";
 import { SupportNudge, markNudgeDone } from "./components/SupportNudge";
+import { VisitorCount } from "./components/VisitorCount";
 import { CONTACT_EMAIL, SPONSORS, SPONSOR_SLOTS, X_HANDLE } from "./support";
 import { Sigil } from "./components/Sigil";
 import { PosterProvider } from "./posters";
@@ -145,6 +146,8 @@ export default function App() {
               <button onClick={() => { setSharing(true); track("share_card_clicked", { from: "footer" }); }}>Share it</button>
             </p>
           </div>
+
+          <VisitorCount />
 
           <div className="foot-cols">
             <nav className="foot-nav" aria-label="Guides">

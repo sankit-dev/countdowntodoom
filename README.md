@@ -76,6 +76,20 @@ checkout, and crypto is a plain address with a QR code.
 - Relative imports used by `api/` keep their `.js` extension: Vercel runs them as
   ES modules, and Node needs the extension to find the file.
 
+## Visitor count (footer)
+
+"12,481 visitors · 37 watching now" comes from `api/visits.ts`, backed by
+Upstash Redis. To turn it on: Vercel project → **Storage → Create Database →
+Upstash Redis**, connect it to this project, then redeploy. Until then the
+counter is simply hidden.
+
+- Each browser gets a random id (localStorage `rtd.vid`) and is counted once
+  (a HyperLogLog, so the total is approximate to about 1%).
+- "Watching now" = browsers whose tab sent a heartbeat in the last 2.5 minutes;
+  visible tabs send one a minute (`src/components/VisitorCount.tsx`).
+- To start from an earlier count, set `VISITS_OFFSET` in the project's
+  environment variables (e.g. your total from Vercel Analytics).
+
 ## SEO
 
 `seo.ts` runs at build time and adds, for both pages: the search title and

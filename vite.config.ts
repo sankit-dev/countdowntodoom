@@ -29,7 +29,12 @@ function vercelFunctionsInDev(): Plugin {
             res.setHeader("Content-Type", "text/html; charset=utf-8");
             return res.end(share ? mod.withShareTags(html, url.origin, share, daysLeft(share.region)) : html);
           }
-          const r: Response = await mod.GET(new Request(url));
+          const handler = mod[req.method || "GET"];
+          if (!handler) { res.statusCode = 405; return res.end(); }
+          const chunks: Buffer[] = [];
+          for await (const c of req) chunks.push(c as Buffer);
+          const body = chunks.length ? Buffer.concat(chunks) : undefined;
+          const r: Response = await handler(new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body }));
           res.statusCode = r.status;
           r.headers.forEach((v, k) => res.setHeader(k, v));
           res.end(Buffer.from(await r.arrayBuffer()));

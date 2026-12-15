@@ -676,6 +676,12 @@ h1, h2, h3, h4, p { margin: 0; }
 .foot-ready b { font: 600 17px/1 var(--body); color: var(--doom); }
 .foot-ready button, .foot-support { font: 600 15px/1 var(--body); color: var(--doom); border-bottom: 1px solid rgba(212, 179, 106, 0.45); padding: 0 0 2px; }
 .foot-nav h3 { margin: 0; font: 700 15px/1.2 var(--body); color: var(--ink); }
+/* Live visitor count */
+.foot-visits { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: -8px 0 0; font: 500 14px/1.2 var(--body); color: var(--dim); }
+.foot-visits b { font: 700 15px/1 var(--body); font-variant-numeric: tabular-nums; color: var(--ink); }
+.foot-live { display: inline-flex; align-items: center; gap: 8px; }
+.foot-live i { width: 8px; height: 8px; border-radius: 50%; background: #7fcf8f; animation: livePulse 2s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: 0.35; } }
 .foot-cols { display: grid; grid-template-columns: 1fr 1.1fr 1.3fr; gap: 32px 40px; align-items: start; }
 @media (max-width: 760px) { .foot-cols { grid-template-columns: 1fr; } }
 .foot-cols h3 { margin: 0 0 12px; font: 700 12px/1 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
