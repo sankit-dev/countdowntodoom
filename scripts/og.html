@@ -1,8 +1,11 @@
 <!doctype html>
 <html><head><meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Archivo:wght@500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&display=swap" rel="stylesheet" />
 <!-- The link-preview card (1200x630). Render: see render-og.cjs. -->
 <style>
+  /* Archivo from the site's own files, so it renders even if Google Fonts is slow. */
+  @font-face { font-family: "Archivo"; font-weight: 500; src: url("../public/fonts/Archivo-Medium.ttf"); }
+  @font-face { font-family: "Archivo"; font-weight: 600; src: url("../public/fonts/Archivo-SemiBold.ttf"); }
   * { margin: 0; box-sizing: border-box; }
   body { width: 1200px; height: 630px; overflow: hidden; background: #000; }
   .card { position: relative; width: 1200px; height: 630px; display: grid; place-content: center; justify-items: center; text-align: center; color: #eef3ee; }
@@ -19,5 +22,5 @@
   <p class="top">Road to</p>
   <p class="wm">DOOMSDAY</p>
   <p class="tag">Every MCU movie and show you need before Doomsday, in order</p>
-  <p class="url">countdowntodoom.vercel.app</p>
+  <p class="url">roadtodoomsday.devatlas.site</p>
 </div></body></html>

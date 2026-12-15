@@ -10,7 +10,7 @@ import { DOOM_ID, TITLES, tierOf } from "./data.js";
 // The site's public address: used in share links, and by seo.ts for canonical
 // URLs and the sitemap (unless SITE_URL is set at build time). Change it here
 // when the site moves to its Cloudflare address or a custom domain.
-export const SITE_HOST = "countdowntodoom.vercel.app";
+export const SITE_HOST = "roadtodoomsday.devatlas.site";
 export const SITE_URL = `https://${SITE_HOST}`;
 
 const ALL = TITLES.filter((t) => t.id !== DOOM_ID);

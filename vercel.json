@@ -1,0 +1,5 @@
+{
+  "redirects": [
+    { "source": "/:path*", "destination": "https://roadtodoomsday.devatlas.site/:path*", "permanent": true }
+  ]
+}

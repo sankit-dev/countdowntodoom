@@ -30,7 +30,7 @@ jobs:
           VITE_TMDB_KEY: ${{ secrets.TMDB_KEY }}
           # GitHub Pages can't run the Worker: the share card comes from the
           # Cloudflare deployment. Keep this in step with SITE_HOST in src/doomReady.ts.
-          VITE_API_ORIGIN: https://countdowntodoom.vercel.app
+          VITE_API_ORIGIN: https://roadtodoomsday.devatlas.site
       # The site is served from /<repo>/ here, not /: fix root-absolute links.
       - run: node scripts/pages-base.mjs dist "/${{ github.event.repository.name }}/"
       - uses: actions/configure-pages@v5

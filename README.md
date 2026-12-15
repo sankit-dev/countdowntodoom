@@ -136,8 +136,15 @@ The share card takes about half a second of CPU to draw, more than the Workers
 free plan's 10 ms per request, so cards need the **Workers Paid** plan. The rest
 of the site works on the free plan.
 
-For a custom domain, add it under the Worker's **Settings → Domains & Routes**,
-then update `SITE_HOST` in `src/doomReady.ts`.
+The site's address is https://roadtodoomsday.devatlas.site, added as a custom
+domain under the Worker's **Settings → Domains & Routes** (the `devatlas.site`
+zone must be on Cloudflare). To change it, update `SITE_HOST` in
+`src/doomReady.ts`, `VITE_API_ORIGIN` in `.github/workflows/pages.yml` and the
+address in `scripts/og.html` (then `node scripts/render-og.cjs`).
+
+The old address, https://countdowntodoom.vercel.app, stays on Vercel only to
+redirect: `vercel.json` sends every path (query string included) to the same
+path on the new address, so links shared before the move still work.
 
 A second copy is published to GitHub Pages
 (https://sankit-dev.github.io/countdowntodoom/) by
