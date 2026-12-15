@@ -2,17 +2,17 @@
 // image itself) and, through it, by share-link previews. Files starting with
 // "_" in api/ are helpers, not routes.
 //
-// Colours and fonts are the site's own (see :root in src/styles.css).
+// The artwork (public/share-card.jpg) already carries the "Road to Doomsday /
+// Watchlist progress" title; everything below it is drawn here, per person.
 import { ImageResponse } from "@vercel/og";
 import sharp from "sharp";
 
 export const C = {
-  bg: "#060807",
   ink: "#eef3ee",
   muted: "#c3ccc5",
-  dim: "#8b978f",
-  line: "rgba(255,255,255,0.14)",
+  dim: "#9aa79f",
   doom: "#8dff6a",
+  lime: "#b6ff3c",
 };
 
 type Style = Record<string, string | number>;
@@ -23,22 +23,19 @@ export const h = (type: string, style: Style, ...children: unknown[]): Node => (
 });
 export const img = (src: string, style: Style): Node => ({ type: "img", props: { src, style } });
 
-const FONTS: [string, string, number][] = [
-  // Same three fonts as the site: Cinzel for the name, Archivo (condensed for big numbers) for the rest.
-  ["Cinzel", "Cinzel-ExtraBold.ttf", 800],
-  ["Archivo Condensed", "Archivo-CondensedExtraBold.ttf", 800],
-  ["Archivo", "Archivo-Medium.ttf", 500],
-  ["Archivo", "Archivo-SemiBold.ttf", 600],
-  ["Archivo", "Archivo-Bold.ttf", 700],
+const FONTS: [string, string, number, "normal" | "italic"][] = [
+  ["Montserrat", "Montserrat-Medium.ttf", 500, "normal"],
+  ["Montserrat", "Montserrat-Bold.ttf", 700, "normal"],
+  ["Montserrat", "Montserrat-BlackItalic.ttf", 900, "italic"],
 ];
 
-/** Fonts are served from the site itself (public/fonts), so the card always matches it. */
+/** Fonts are served from the site itself (public/fonts). */
 async function loadFonts(origin: string) {
   return Promise.all(
-    FONTS.map(async ([name, file, weight]) => ({
+    FONTS.map(async ([name, file, weight, style]) => ({
       name,
       weight: weight as 400 | 500 | 600 | 700 | 800 | 900,
-      style: "normal" as const,
+      style,
       data: await fetch(`${origin}/fonts/${file}`).then((r) => {
         if (!r.ok || (r.headers.get("content-type") || "").includes("html")) throw new Error(`font ${file}: ${r.status} ${r.headers.get("content-type")}`);
         return r.arrayBuffer();
@@ -47,47 +44,39 @@ async function loadFonts(origin: string) {
   );
 }
 
-/** The site name, top left. */
-export const brand = () => h("div", { fontFamily: "Cinzel", fontWeight: 800, fontSize: 28, color: C.ink, textTransform: "uppercase" }, "Road to Doomsday");
+const CHECK = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="10.5" fill="none" stroke="#eef3ee" stroke-width="1.6"/><path d="M7.5 12.3l3 3 6-6.3" fill="none" stroke="#eef3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+)}`;
 
-export const footer = (releaseLine: string) =>
-  h("div", { position: "absolute", left: 72, top: 556, width: 1056, justifyContent: "space-between", alignItems: "center" },
-    h("div", { fontFamily: "Archivo", fontWeight: 600, fontSize: 28, color: C.doom }, "countdowntodoom.vercel.app"),
-    h("div", { fontFamily: "Archivo", fontWeight: 500, fontSize: 22, color: C.dim }, releaseLine));
+const glow = "0 0 18px rgba(141,255,106,0.55), 0 0 42px rgba(141,255,106,0.35)";
 
-/** Background used by every card: dark, with the throne still fading in on the right. */
-export const backdrop = (origin: string) => [
-  img(`${origin}/hero.jpg`, { position: "absolute", right: 0, top: 0, width: 760, height: 630, objectFit: "cover", objectPosition: "50% 45%" }),
-  h("div", { position: "absolute", left: 0, top: 0, width: 1200, height: 630, backgroundImage: `linear-gradient(90deg, ${C.bg} 0%, ${C.bg} 40%, rgba(6,8,7,0.7) 58%, rgba(6,8,7,0.25) 100%)` }),
-  h("div", { position: "absolute", left: 0, top: 490, width: 1200, height: 140, backgroundImage: `linear-gradient(180deg, rgba(6,8,7,0), ${C.bg})` }),
-];
-
-/** The doom-ready card. */
-export function readyCard(origin: string, pct: number, essentials: number | null, essentialsTotal: number, words: string, days: number, releaseLine = "Out 17 Dec in India, 18 Dec in the US"): Node {
-  const stat = (big: string, label: string) =>
-    h("div", { flexDirection: "column", marginRight: 64 },
-      h("div", { fontFamily: "Archivo Condensed", fontWeight: 800, fontSize: 64, lineHeight: 0.9, color: C.ink }, big),
-      h("div", { fontFamily: "Archivo", fontWeight: 500, fontSize: 22, color: C.muted, marginTop: 8 }, label));
-  return h("div", { position: "relative", width: 1200, height: 630, backgroundColor: C.bg, color: C.ink, fontFamily: "Archivo" },
-    ...backdrop(origin),
-    h("div", { position: "absolute", left: 72, top: 46 }, brand()),
-    h("div", { position: "absolute", left: 72, top: 124, flexDirection: "column" },
-      h("div", { alignItems: "flex-end" },
-        h("div", { fontFamily: "Archivo Condensed", fontWeight: 800, fontSize: 210, lineHeight: 0.8, color: C.doom }, String(pct)),
-        h("div", { fontFamily: "Archivo Condensed", fontWeight: 800, fontSize: 92, lineHeight: 0.8, color: C.doom, marginLeft: 6, marginBottom: 4 }, "%")),
-      h("div", { fontFamily: "Archivo", fontWeight: 700, fontSize: 46, color: C.ink, marginTop: 10 }, "doom-ready"),
-      h("div", { width: 520, height: 10, marginTop: 18, backgroundColor: C.line },
-        h("div", { width: `${Math.max(1.5, pct)}%`, height: 10, backgroundColor: C.doom })),
-      h("div", { marginTop: 28 },
-        ...(essentials === null ? [] : [stat(`${essentials}/${essentialsTotal}`, words)]),
-        stat(String(days), days === 1 ? "day to Doomsday" : "days to Doomsday"))),
-    footer(releaseLine));
+/** The doom-ready card. `count` is how many of the list's titles were watched (null: not shared). */
+export function readyCard(origin: string, pct: number, count: number | null, total: number, words: string): Node {
+  return h("div", { position: "relative", width: 1200, height: 630, backgroundColor: "#060807", color: C.ink, fontFamily: "Montserrat" },
+    img(`${origin}/share-card.jpg`, { position: "absolute", left: 0, top: 0, width: 1200, height: 630 }),
+    // Who made it, top left over the clouds.
+    h("div", { position: "absolute", left: 30, top: 24, fontWeight: 700, fontSize: 18, letterSpacing: 1, color: C.ink, opacity: 0.85 }, "@sankitdev"),
+    h("div", { position: "absolute", left: 0, top: 312, width: 1200, flexDirection: "column", alignItems: "center" },
+      h("div", { alignItems: "flex-end", fontStyle: "italic", fontWeight: 900, color: C.lime, textShadow: glow },
+        h("div", { fontSize: 118, lineHeight: 1 }, String(pct)),
+        h("div", { fontSize: 64, lineHeight: 1, marginLeft: 6, marginBottom: 10 }, "%")),
+      h("div", { fontWeight: 700, fontSize: 33, letterSpacing: 7, color: "#d8ffc4", marginTop: -2, textShadow: "0 0 16px rgba(141,255,106,0.45)" }, "DOOM READY"),
+      h("div", { width: 360, height: 1, marginTop: 12, backgroundImage: "linear-gradient(90deg, rgba(141,255,106,0), rgba(141,255,106,0.55), rgba(141,255,106,0))" }),
+      ...(count === null ? [] : [
+        h("div", { alignItems: "center", marginTop: 10 },
+          img(CHECK, { width: 26, height: 26, marginRight: 12 }),
+          h("div", { fontWeight: 500, fontSize: 21, color: C.ink, letterSpacing: 0.5 }, `${count}/${total} ${words.toUpperCase()}`)),
+      ]),
+      h("div", { fontWeight: 500, fontSize: 18, letterSpacing: 4, color: C.ink, marginTop: count === null ? 30 : 26 }, "I'M READY FOR DOOMSDAY."),
+      h("div", { fontWeight: 700, fontSize: 20, letterSpacing: 4, color: C.lime, marginTop: 6, textShadow: "0 0 12px rgba(141,255,106,0.4)" }, "HOW DOOM-READY ARE YOU?")),
+    // The site, small, at the foot.
+    h("div", { position: "absolute", left: 0, top: 596, width: 1200, justifyContent: "center", fontWeight: 500, fontSize: 15, letterSpacing: 1, color: C.dim }, "countdowntodoom.vercel.app"));
 }
 
 /**
  * Draw the card and return it as a JPEG. The generator only makes PNGs, which
- * come out at ~450 KB with the photo; as JPEG it is ~70 KB, well inside what
- * WhatsApp and others will show as a link preview.
+ * come out large with the artwork; as JPEG they stay small enough for WhatsApp
+ * and others to show as a link preview.
  */
 export async function render(origin: string, node: Node, cacheSeconds: number) {
   const png = await new ImageResponse(node as never, { width: 1200, height: 630, fonts: await loadFonts(origin) }).arrayBuffer();
@@ -97,7 +86,6 @@ export async function render(origin: string, node: Node, cacheSeconds: number) {
       "Content-Type": "image/jpeg",
       // The GitHub Pages copy of the site fetches the card from here.
       "Access-Control-Allow-Origin": "*",
-      // Days left changes daily, so cache for an hour at most.
       "Cache-Control": `public, max-age=${cacheSeconds}, s-maxage=${cacheSeconds}, stale-while-revalidate=86400`,
     },
   });
