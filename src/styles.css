@@ -716,6 +716,29 @@ h1, h2, h3, h4, p { margin: 0; }
 .drawer-more { display: inline-block; margin-top: 10px; font: 600 13px/1 var(--cond); color: var(--doom); }
 .foot .sigil { color: var(--doom); }
 
+/* "Enjoying the site?" card: slides in at the bottom right when the footer is in view. */
+.nudge { position: fixed; z-index: 45; right: 20px; bottom: 20px; width: min(340px, calc(100vw - 24px)); padding: 18px 18px 16px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--doom);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.85), 0 0 24px -10px rgba(141, 255, 106, 0.35);
+  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease; }
+.nudge.on { opacity: 1; transform: none; pointer-events: auto; }
+.nudge-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; font-size: 22px; line-height: 1; color: var(--dim); }
+@media (hover: hover) { .nudge-x:hover { color: var(--ink); } }
+.nudge-title { margin: 0 28px 6px 0; font: 700 16px/1.25 var(--body); color: var(--ink); }
+.nudge-text { margin: 0 0 14px; font: 400 14px/1.5 var(--body); color: #a9b4ac; }
+.nudge-actions { display: flex; align-items: center; gap: 14px; }
+.nudge-go { height: 40px; padding: 0 16px; font: 700 14px/1 var(--body); background: var(--doom); color: #06120a; transition: background 0.2s; }
+@media (hover: hover) { .nudge-go:hover { background: #a8ff8c; } }
+.nudge-later { font: 500 14px/1 var(--body); color: var(--muted); }
+@media (hover: hover) { .nudge-later:hover { color: var(--ink); } }
+/* Phones: a slimmer card (no body text), so it covers less of the footer. */
+@media (max-width: 520px) {
+  .nudge { right: 12px; bottom: 12px; padding: 14px 14px 12px; }
+  .nudge-title { margin-bottom: 10px; font-size: 15px; }
+  .nudge-text { display: none; }
+  .nudge-go { height: 38px; }
+}
+
 /* ── /countdown ──────────────────────────────────────────────────────────── */
 .cd { position: relative; min-height: 100svh; overflow: hidden; display: grid; place-items: end center; padding: 24px 16px clamp(48px, 9vh, 110px); text-align: center; background: #000; isolation: isolate; }
 .cd-bg, .cd-shade { position: absolute; inset: 0; z-index: -1; }

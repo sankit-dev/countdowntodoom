@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "./analytics";
 import { BY_ID, DOOM_ID, TITLES } from "./data";
 import { releaseAt, useNow, useRegion } from "./release";
@@ -11,6 +11,7 @@ import { Drawer } from "./components/Drawer";
 import { Planner } from "./components/Planner";
 import { Story } from "./components/Story";
 import { Support } from "./components/Support";
+import { SupportNudge, markNudgeDone } from "./components/SupportNudge";
 import { Sigil } from "./components/Sigil";
 import { PosterProvider } from "./posters";
 import { useScrollMotion } from "./motion";
@@ -38,6 +39,7 @@ export default function App() {
   const [tier, setTier] = useState<Tier>("essential");
   const [support, setSupport] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const footRef = useRef<HTMLElement>(null);
   useScrollMotion();
 
   useEffect(() => {
@@ -104,7 +106,7 @@ export default function App() {
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z"/></svg>
           <span>Follow</span>
         </a>
-        <button className="nav-support" onClick={() => { setSupport(true); track("support_open", { from: "nav" }); }}>Support</button>
+        <button className="nav-support" onClick={() => { setSupport(true); markNudgeDone(); track("support_open", { from: "nav" }); }}>Support</button>
         <span className={`nav-count${pastCountdown ? " on" : ""}`} aria-hidden={!pastCountdown}>
           {d > 0 ? (
             <>
@@ -131,7 +133,7 @@ export default function App() {
         <Planner watched={watched} onSelect={select} />
       </main>
 
-      <footer className="foot">
+      <footer className="foot" ref={footRef}>
         <div className="foot-inner">
           <div className="foot-top">
             <a className="brand foot-brand" href="#top" aria-label="Back to the top">
@@ -159,7 +161,7 @@ export default function App() {
             <section className="foot-card">
               <h3>Keep it free</h3>
               <p>No ads, no sign-up. If it helped you get ready, you can chip in for the hosting.</p>
-              <button className="glow-btn glow-doom" onClick={() => { setSupport(true); track("support_open", { from: "footer" }); }}>Support this site</button>
+              <button className="glow-btn glow-doom" onClick={() => { setSupport(true); markNudgeDone(); track("support_open", { from: "footer" }); }}>Support this site</button>
             </section>
           </div>
 
@@ -188,6 +190,7 @@ export default function App() {
         onClose={() => setSelected(null)}
       />
       <Support open={support} onClose={() => setSupport(false)} />
+      <SupportNudge target={footRef} onSupport={() => setSupport(true)} />
       {sharing && (
         <Suspense fallback={null}>
           <ShareCard ready={ready} watched={watched} tier={tier} onClose={() => setSharing(false)} />
