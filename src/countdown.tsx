@@ -1,5 +1,4 @@
 import { createRoot } from "react-dom/client";
-import { Analytics } from "./analytics";
 import { useCountdown } from "./components/Hero";
 import { RELEASE, RegionNote, useRegion } from "./release";
 import { isPhone, useBackdrop } from "./backdrop";
@@ -44,9 +43,4 @@ function Countdown() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <>
-    <Countdown />
-    <Analytics />
-  </>
-);
+createRoot(document.getElementById("root")!).render(<Countdown />);

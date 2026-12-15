@@ -4,10 +4,12 @@
 // by importance squared — the same weighting the planner uses — so the
 // essentials dominate.
 //
-// No React and no browser APIs here: the server functions in api/ use it too.
-// Relative imports keep their ".js" extension so Node can load them on Vercel.
+// No React and no browser APIs here: the Cloudflare Worker (worker/) uses it too.
 import { DOOM_ID, TITLES, tierOf } from "./data.js";
 
+// The site's public address: used in share links, and by seo.ts for canonical
+// URLs and the sitemap (unless SITE_URL is set at build time). Change it here
+// when the site moves to its Cloudflare address or a custom domain.
 export const SITE_HOST = "countdowntodoom.vercel.app";
 export const SITE_URL = `https://${SITE_HOST}`;
 
@@ -65,8 +67,8 @@ export const shareQuery = (s: Shared) =>
   `ready=${s.pct}${s.count === null ? "" : `&e=${s.count}`}${TIER_KEY[s.tier] ? `&t=${TIER_KEY[s.tier]}` : ""}${s.region === "IN" ? "" : `&r=${s.region.toLowerCase()}`}`;
 export const shareUrl = (s: Shared) => `${SITE_URL}/?${shareQuery(s)}`;
 /** Path of the share-card image for these numbers. */
-// Where the server functions live: same site on Vercel; on hosts without them
-// (GitHub Pages), set VITE_API_ORIGIN at build time to the Vercel deployment.
+// Where the Worker lives: the same site on Cloudflare; on hosts without it
+// (GitHub Pages), set VITE_API_ORIGIN at build time to the Cloudflare address.
 const API_ORIGIN: string = (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_ORIGIN) || "";
 export const cardPath = (s: Shared) => `${API_ORIGIN}/api/card?${shareQuery(s)}`;
 

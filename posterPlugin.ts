@@ -1,6 +1,6 @@
 // Build step: copy every title's poster from Wikipedia onto the site itself.
 //
-// Runs once per build (on Vercel). For each title it asks Wikipedia for the
+// Runs once per build. For each title it asks Wikipedia for the
 // article's lead image, shrinks it to a small WebP and writes it to
 // dist/posters/<id>.webp, plus dist/posters/manifest.json listing what worked.
 // The site loads those first, so posters appear instantly and don't depend on
@@ -12,9 +12,10 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { WIKI } from "./src/wiki";
 import { BY_ID } from "./src/data";
+import { SITE_URL } from "./src/doomReady";
 
 const API = "https://en.wikipedia.org/w/api.php";
-const UA = "RoadToDoomsdayBuild/1.0 (https://countdowntodoom.vercel.app)";
+const UA = `RoadToDoomsdayBuild/1.0 (${SITE_URL})`;
 const WIDTH = 320; // px; tiles show posters at ~96px wide, so this is sharp on 3x phones
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -1,0 +1,20 @@
+// Cloudflare Workers config. `npm run build` writes the site to dist/;
+// `npm run deploy` uploads it with the Worker in worker/index.ts.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "countdowntodoom",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // /watch-order → /watch-order/, served from watch-order/index.html.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get the 404 status, not the homepage.
+    "not_found_handling": "none",
+    // Only these paths run the Worker; everything else is a plain static file.
+    "run_worker_first": ["/", "/countdown/", "/api/*"]
+  },
+  "observability": { "enabled": true }
+}

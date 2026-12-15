@@ -9,7 +9,9 @@ the days and hours you have into a day-by-day watch order.
 ```bash
 npm install
 npm run dev      # local dev server
-npm run build    # static site in dist/ — host anywhere
+npm run build    # site in dist/
+npm run preview  # build, then run the Cloudflare Worker locally
+npm run deploy   # build and deploy to Cloudflare
 ```
 
 ## How it is put together
@@ -56,25 +58,31 @@ checkout, and crypto is a plain address with a QR code.
 
 ## Analytics
 
-- **Vercel Analytics** is built in. Turn it on in the Vercel project's
-  Analytics tab; page views then show up there.
+- **Cloudflare Web Analytics** (optional, no code): turn it on for the Worker in
+  the Cloudflare dashboard under **Analytics & Logs → Web Analytics**.
 - **Google**: the Google tag for container `GTM-NS78CJ3F` is at the top of
   `<head>` in `index.html` and `countdown/index.html`. Events sent with it:
   `mark_watched`, `support_open`, `trailer_play`, `map_view`.
 
-## Sharing (server functions in `api/`)
+## Sharing (the Cloudflare Worker in `worker/`)
 
 - **Doom-ready %** (`src/doomReady.ts`): share of what matters you've actually
   watched — ticked titles only, weighted by importance². Different from the
   planner's "Ready by release", which also counts what your plan will cover.
-- `GET /api/card?ready=82&e=12` → the 1200×630 share card (JPEG). Drawn with
-  `@vercel/og` in `api/_card.ts`, converted to JPEG with `sharp` to stay small
-  enough for WhatsApp previews. Fonts are the site's own, served from `public/fonts/`.
-- `/?ready=82&e=12` is routed by `middleware.ts` to `api/share.ts`, which
-  returns the normal homepage with its preview tags pointing at that card.
-- `npm run dev` runs these functions locally too (see `vite.config.ts`).
-- Relative imports used by `api/` keep their `.js` extension: Vercel runs them as
-  ES modules, and Node needs the extension to find the file.
+- `GET /api/card?ready=82&e=12` → the 1200×630 share card (JPEG), from
+  `worker/card.ts`. Drawn with Satori + resvg (`@cf-wasm/og`) and converted to
+  JPEG with photon (`@cf-wasm/photon`) to stay small enough for WhatsApp
+  previews. Fonts are the site's own, from `public/fonts/`. Cards are kept in
+  Cloudflare's cache for an hour (custom domains only).
+- `/?ready=82&e=12` is answered by `worker/share.ts`: the normal homepage with
+  its preview tags pointing at that card.
+- `/` and `/countdown/` get an `rtd_cc` cookie with the visitor's country, so
+  the countdown shows that country's release date (`src/release.tsx`).
+- Only those paths run the Worker (`run_worker_first` in `wrangler.jsonc`);
+  every other file is served straight from `dist/`. Redirects are in
+  `public/_redirects`.
+- `npm run dev` answers these routes too (see `vite.config.ts`);
+  `npm run preview` builds and runs the real Worker locally with wrangler.
 
 ## SEO
 
@@ -87,7 +95,8 @@ writes `robots.txt` and `sitemap.xml`.
 - `pages.ts` generates plain-HTML guide pages from the same data: `/watch-order/`,
   `/essentials/`, `/story/` and one page per title at `/title/<name>/`. All of
   them go into `sitemap.xml`.
-- The site address lives in `seo.ts` (`SITE`). Change it if you add a custom domain.
+- The site address is `SITE_HOST` in `src/doomReady.ts` (or `SITE_URL` set at
+  build time). Change it if you add a custom domain.
 - `llms.ts` writes `/llms.txt` (a short summary for AI assistants, per
   llmstxt.org) and `/llms-full.txt` (the complete watch order, plots, story
   and story order), generated from the same data as the site.
@@ -104,19 +113,38 @@ writes `robots.txt` and `sitemap.xml`.
 
 ## Deploying
 
-The live site is on Vercel (https://countdowntodoom.vercel.app), deployed
-automatically from `main`. Vercel runs `npm run build` and serves `dist/`,
-plus the server functions in `api/`.
+The site runs on Cloudflare Workers: a small Worker (`worker/index.ts`) with the
+built site as static assets. The config is in `wrangler.jsonc`.
 
-For a custom domain, add it in the Vercel project's **Settings → Domains**,
-then update `SITE` in `seo.ts`.
+**From the dashboard (recommended).** In Cloudflare go to **Workers & Pages →
+Create → Import a repository**, pick this repository, and set:
+
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Build variables (optional): `VITE_TMDB_KEY` for embedded trailers.
+
+Every push to `main` then builds and deploys.
+
+**From your computer.**
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+The share card takes about half a second of CPU to draw, more than the Workers
+free plan's 10 ms per request, so cards need the **Workers Paid** plan. The rest
+of the site works on the free plan.
+
+For a custom domain, add it under the Worker's **Settings → Domains & Routes**,
+then update `SITE_HOST` in `src/doomReady.ts`.
 
 A second copy is published to GitHub Pages
 (https://sankit-dev.github.io/countdowntodoom/) by
 `.github/workflows/pages.yml` on every push to `main`. In the repository's
 **Settings → Pages**, the source must be **GitHub Actions**. Pages serves the
 site from `/countdowntodoom/`, so the workflow runs `scripts/pages-base.mjs`
-to point root-absolute links there. Pages has no server functions: the share
-card is fetched from the Vercel deployment (`VITE_API_ORIGIN`), and share-link
-previews and the country cookie only work on Vercel. Canonical URLs still point
-to Vercel.
+to point root-absolute links there. Pages can't run the Worker: the share
+card is fetched from the Cloudflare deployment (`VITE_API_ORIGIN`), and share-link
+previews and the country cookie only work on Cloudflare. Canonical URLs point
+to the main site.

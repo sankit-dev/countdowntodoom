@@ -5,9 +5,10 @@ import type { Plugin } from "vite";
 import { DOOM_ID, TITLES } from "./src/data";
 import { llmsFullTxt, llmsTxt } from "./llms";
 import { GUIDE_CSS, staticPages, titleHref } from "./pages";
+import { SITE_URL } from "./src/doomReady";
 
-// The public address of the site. Change it here (or set SITE_URL) if you add a custom domain.
-export const SITE = (process.env.SITE_URL || "https://countdowntodoom.vercel.app").replace(/\/$/, "");
+// The public address of the site: SITE_HOST in src/doomReady.ts, or SITE_URL set at build time.
+export const SITE = (process.env.SITE_URL || SITE_URL).replace(/\/$/, "");
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const list = TITLES.filter((t) => t.id !== DOOM_ID);

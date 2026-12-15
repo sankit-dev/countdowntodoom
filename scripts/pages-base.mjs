@@ -2,7 +2,7 @@
 // but the generated HTML links to root-absolute paths like "/watch-order/".
 // This rewrites href="/…" and src="/…" in every built HTML file to start with
 // the sub-path instead. Usage: node scripts/pages-base.mjs dist /countdowntodoom/
-// Not needed on Vercel, where the site lives at the domain root.
+// Not needed on Cloudflare, where the site lives at the domain root.
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 

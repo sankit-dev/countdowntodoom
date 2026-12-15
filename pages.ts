@@ -85,7 +85,6 @@ function shell(o: { site: string; path: string; title: string; description: stri
 <link rel="stylesheet" href="/guide.css" />
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NS78CJ3F"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());</script>
-<script defer src="/_vercel/insights/script.js"></script>
 ${ld}
 </head>
 <body>

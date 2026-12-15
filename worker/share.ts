@@ -1,7 +1,7 @@
-// GET /?ready=82&e=12 (rewritten here by vercel.json) → the normal homepage,
-// with its link-preview tags pointing at that person's doom-ready card.
-// Visitors get the usual site; X, WhatsApp and Reddit see the card.
-import { RELEASE, Shared, TIER_TOTAL, TIER_WORDS, daysLeft, parseShare, shareQuery } from "../src/doomReady.js";
+// GET /?ready=82&e=12 → the normal homepage, with its link-preview tags
+// pointing at that person's doom-ready card. Visitors get the usual site;
+// X, WhatsApp and Reddit see the card. (worker/index.ts sends share links here.)
+import { RELEASE, Shared, TIER_TOTAL, TIER_WORDS, shareQuery } from "../src/doomReady.js";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -33,19 +33,4 @@ export function withShareTags(html: string, origin: string, share: Shared, days:
     '<meta property="og:image:height" content="630" />',
     '<meta property="og:image:height" content="630" />\n    <meta property="og:image:type" content="image/jpeg" />'
   );
-}
-
-export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const page = await fetch(`${url.origin}/index.html`);
-  const html = await page.text();
-  const share = parseShare(url.searchParams);
-  const body = share ? withShareTags(html, url.origin, share, daysLeft(share.region)) : html;
-  return new Response(body, {
-    status: page.status,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400",
-    },
-  });
 }

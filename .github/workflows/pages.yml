@@ -28,7 +28,8 @@ jobs:
         env:
           # Optional: a TMDB API key (repo secret) turns on embedded trailers.
           VITE_TMDB_KEY: ${{ secrets.TMDB_KEY }}
-          # GitHub Pages has no server functions: the share card comes from Vercel.
+          # GitHub Pages can't run the Worker: the share card comes from the
+          # Cloudflare deployment. Keep this in step with SITE_HOST in src/doomReady.ts.
           VITE_API_ORIGIN: https://countdowntodoom.vercel.app
       # The site is served from /<repo>/ here, not /: fix root-absolute links.
       - run: node scripts/pages-base.mjs dist "/${{ github.event.repository.name }}/"

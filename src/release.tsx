@@ -19,8 +19,8 @@ const TZ: Record<string, string> = {
 
 /**
  * Which country's release date to count down to:
- * 1. one picked on the site, 2. the country Vercel saw the visit come from
- * (a cookie set by middleware.ts), 3. the device's time zone, 4. "anywhere else" (18 Dec).
+ * 1. one picked on the site, 2. the country Cloudflare saw the visit come from
+ * (a cookie set by worker/index.ts), 3. the device's time zone, 4. "anywhere else" (18 Dec).
  */
 export function detectRegion(): Region {
   try {
