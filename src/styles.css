@@ -676,7 +676,25 @@ h1, h2, h3, h4, p { margin: 0; }
 .foot-ready b { font: 600 17px/1 var(--body); color: var(--doom); }
 .foot-ready button, .foot-support { font: 600 15px/1 var(--body); color: var(--doom); border-bottom: 1px solid rgba(212, 179, 106, 0.45); padding: 0 0 2px; }
 .foot-nav h3 { margin: 0; font: 700 15px/1.2 var(--body); color: var(--ink); }
-.foot-nav ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 16px; }
+.foot-cols { display: grid; grid-template-columns: 1fr 1.1fr 1.3fr; gap: 32px 40px; align-items: start; }
+@media (max-width: 760px) { .foot-cols { grid-template-columns: 1fr; } }
+.foot-cols h3 { margin: 0 0 12px; font: 700 12px/1 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); }
+.foot-nav ul { list-style: none; margin: 0; padding: 0; display: grid; }
+/* Contact */
+.foot-contact { display: grid; gap: 4px; justify-items: start; }
+.foot-contact a { display: inline-flex; align-items: center; gap: 12px; padding: 8px 0; font: 500 15px/1.2 var(--body); color: var(--ink); overflow-wrap: anywhere; }
+.foot-contact svg { flex: none; color: var(--doom); }
+@media (hover: hover) { .foot-contact a:hover { color: #e2c78a; } }
+/* Sponsors: logos, then dashed "your logo here" slots */
+.foot-sponsors ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sponsor { display: grid; place-items: center; aspect-ratio: 1; padding: 12px; background: var(--panel); border: 1px solid var(--line); }
+.sponsor img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.sponsor-open { align-content: center; gap: 6px; background: transparent; border: 1.5px dashed rgba(236, 232, 222, 0.28); color: var(--muted); transition: border-color 0.2s, color 0.2s; }
+.sponsor-open span { font: 300 34px/1 var(--body); }
+.sponsor-open small { font: 600 11px/1.2 var(--body); text-align: center; color: var(--dim); }
+@media (hover: hover) { .sponsor-open:hover { border-color: var(--doom); color: var(--doom); } }
+.foot-sponsors p { margin: 12px 0 0; font: 400 13.5px/1.5 var(--body); color: var(--dim); }
+.foot-sponsors p a { color: var(--doom); border-bottom: 1px solid rgba(212, 179, 106, 0.45); }
 .foot-nav a { display: block; padding: 9px 0; font: 600 15px/1.2 var(--body); color: #c2ccc5; border-bottom: 1px solid var(--line); }
 .foot-nav a::after { content: " →"; color: var(--dim); }
 .foot-nav .foot-support { display: block; width: 100%; padding: 9px 0; text-align: left; font: 600 15px/1.2 var(--body); color: var(--doom); border-bottom: 1px solid var(--line); }
@@ -703,6 +721,29 @@ h1, h2, h3, h4, p { margin: 0; }
 .modal-lede a { color: var(--doom); }
 .drawer-more { display: inline-block; margin-top: 10px; font: 600 13px/1 var(--cond); color: var(--doom); }
 .foot .sigil { color: var(--doom); }
+
+/* "Buy me a coffee": a tab fixed to the left edge, on every screen. */
+.coffee { position: fixed; z-index: 44; left: 0; bottom: 96px; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px;
+  background: var(--doom); color: #15110a; border: 2px solid #15110a; border-left: 0; box-shadow: 4px 4px 0 #15110a;
+  transform: translateX(calc(-100% + 58px)); transition: transform 0.3s ease, background 0.2s; text-align: left; }
+.coffee:hover, .coffee:focus-visible { transform: none; background: #e2c78a; }
+.coffee-text { display: grid; gap: 3px; order: -1; }
+.coffee-text b { font: 800 17px/1 var(--body); }
+.coffee-text small { font: 500 13px/1 var(--body); }
+.coffee-cup { flex: none; width: 30px; height: 36px; }
+.coffee-steam { fill: none; stroke: #15110a; stroke-width: 1.8; stroke-linecap: round; animation: steam 2.4s ease-in-out infinite; }
+.coffee-lid, .coffee-body { fill: #15110a; }
+.coffee-star { fill: var(--doom); }
+@keyframes steam { 50% { opacity: 0.35; transform: translateY(-1.5px); } }
+/* On first load it peeks out fully for a moment, then tucks in to just the cup. */
+.coffee.peek { transform: none; }
+@media (max-width: 720px) {
+  .coffee { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); padding: 8px 10px 8px 10px; gap: 10px; transform: translateX(calc(-100% + 42px)); }
+  .coffee.peek { transform: none; }
+  .coffee-cup { width: 22px; height: 28px; }
+  .coffee-text b { font-size: 15px; }
+  .coffee-text small { font-size: 12px; }
+}
 
 /* "Enjoying the site?" card: slides in at the bottom right when the footer is in view. */
 .nudge { position: fixed; z-index: 45; right: 20px; bottom: 20px; width: min(340px, calc(100vw - 24px)); padding: 18px 18px 16px;

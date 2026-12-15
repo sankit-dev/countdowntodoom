@@ -12,6 +12,7 @@ import { Planner } from "./components/Planner";
 import { Story } from "./components/Story";
 import { Support } from "./components/Support";
 import { SupportNudge, markNudgeDone } from "./components/SupportNudge";
+import { CONTACT_EMAIL, SPONSORS, SPONSOR_SLOTS, X_HANDLE } from "./support";
 import { Sigil } from "./components/Sigil";
 import { PosterProvider } from "./posters";
 import { useScrollMotion } from "./motion";
@@ -40,6 +41,10 @@ export default function App() {
   const [support, setSupport] = useState(false);
   const [sharing, setSharing] = useState(false);
   const footRef = useRef<HTMLElement>(null);
+  // The coffee tab shows in full for a few seconds, then tucks in to just the cup.
+  const [coffeePeek, setCoffeePeek] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setCoffeePeek(false), 4500); return () => clearTimeout(t); }, []);
+  const openSupport = (from: string) => { setSupport(true); markNudgeDone(); track("support_open", { from }); };
   useScrollMotion();
 
   useEffect(() => {
@@ -102,7 +107,7 @@ export default function App() {
           <a href="#planner">Watch plan</a>
           <a href="./countdown/">Countdown</a>
         </nav>
-        <button className="nav-support" onClick={() => { setSupport(true); markNudgeDone(); track("support_open", { from: "nav" }); }}>Support</button>
+        <button className="nav-support" onClick={() => openSupport("nav")}>Support</button>
         <span className={`nav-count${pastCountdown ? " on" : ""}`} aria-hidden={!pastCountdown}>
           {d > 0 ? (
             <>
@@ -141,16 +146,52 @@ export default function App() {
             </p>
           </div>
 
-          <nav className="foot-nav" aria-label="Guides">
-            <h3>Guides</h3>
-            <ul>
-              <li><a href="./watch-order/">Full watch order</a></li>
-              <li><a href="./essentials/">The essentials</a></li>
-              <li><a href="./story/">The story so far</a></li>
-              <li><a href="./countdown/">Countdown</a></li>
-              <li><button className="foot-support" onClick={() => { setSupport(true); markNudgeDone(); track("support_open", { from: "footer" }); }}>Support this site</button></li>
-            </ul>
-          </nav>
+          <div className="foot-cols">
+            <nav className="foot-nav" aria-label="Guides">
+              <h3>Guides</h3>
+              <ul>
+                <li><a href="./watch-order/">Full watch order</a></li>
+                <li><a href="./essentials/">The essentials</a></li>
+                <li><a href="./story/">The story so far</a></li>
+                <li><a href="./countdown/">Countdown</a></li>
+                <li><button className="foot-support" onClick={() => openSupport("footer")}>Support this site</button></li>
+              </ul>
+            </nav>
+
+            <section className="foot-contact" aria-labelledby="foot-contact-h">
+              <h3 id="foot-contact-h">Contact</h3>
+              <a href={`mailto:${CONTACT_EMAIL}`} onClick={() => track("contact_email", { from: "footer" })}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.8" d="M3.5 5.5h17v13h-17zM3.5 6l8.5 7 8.5-7" /></svg>
+                {CONTACT_EMAIL}
+              </a>
+              <a href={`https://x.com/${X_HANDLE}`} target="_blank" rel="noopener noreferrer" onClick={() => track("follow_x", { from: "footer_contact" })}>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.2h1.7L7.4 4.73H5.58L16.67 19.2Z"/></svg>
+                @{X_HANDLE}
+              </a>
+            </section>
+
+            <section className="foot-sponsors" aria-labelledby="foot-sponsors-h">
+              <h3 id="foot-sponsors-h">Sponsors</h3>
+              <ul>
+                {SPONSORS.map((sp) => (
+                  <li key={sp.name}>
+                    <a className="sponsor" href={sp.url} target="_blank" rel="noopener sponsored" onClick={() => track("sponsor_click", { sponsor: sp.name })}>
+                      <img src={sp.logo} alt={sp.name} loading="lazy" />
+                    </a>
+                  </li>
+                ))}
+                {Array.from({ length: Math.max(0, SPONSOR_SLOTS - SPONSORS.length) }, (_, i) => (
+                  <li key={`open-${i}`}>
+                    <a className="sponsor sponsor-open" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Road to Doomsday")}`} onClick={() => track("sponsor_slot_click")}>
+                      <span aria-hidden="true">+</span>
+                      <small>Your logo here</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p>Want your brand in front of MCU fans this week? <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Sponsoring Road to Doomsday")}`}>Email us</a>.</p>
+            </section>
+          </div>
 
           <div className="foot-legal">
             <p>Just a fan project. It's not affiliated with or endorsed by Marvel or Disney, and all the titles belong to them.</p>
@@ -168,6 +209,15 @@ export default function App() {
       />
       <Support open={support} onClose={() => setSupport(false)} />
       <SupportNudge target={footRef} onSupport={() => setSupport(true)} />
+      <button className={`coffee${coffeePeek ? " peek" : ""}`} onClick={() => openSupport("coffee_tab")} aria-label="Buy me a coffee: keep this site alive">
+        <svg className="coffee-cup" viewBox="0 0 40 48" aria-hidden="true">
+          <path className="coffee-steam" d="M14 9c-2-2 2-4 0-6M20 9c-2-2 2-4 0-6M26 9c-2-2 2-4 0-6" />
+          <path className="coffee-lid" d="M7 13h26l-1.5 5h-23z" />
+          <path className="coffee-body" d="M9 18h22l-3 26H12z" />
+          <path className="coffee-star" d="m20 24.5 1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" />
+        </svg>
+        <span className="coffee-text"><b>Buy me a coffee</b><small>Keep this site alive</small></span>
+      </button>
       {sharing && (
         <Suspense fallback={null}>
           <ShareCard ready={ready} watched={watched} tier={tier} onClose={() => setSharing(false)} />
