@@ -1014,6 +1014,17 @@ html[data-lock="all"], html[data-lock="all"] body { overflow: hidden; }
 .shop-sel select option { color: #111; }
 .shop-sel::after { content: ""; position: absolute; right: 12px; top: 50%; width: 6px; height: 6px; margin-top: -5px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); pointer-events: none; }
 .shop-sel:focus-within { border-color: var(--doom); }
+/* Heading on the left, "Shop from" switch at the top right. */
+.shop-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.shop-head .shop-store { flex: none; margin-top: -2px; }
+/* Phones: the small heading keeps the full width; the switch sits beside "Shop"
+   (or just under it on the narrowest phones, where both don't fit on one line). */
+@media (max-width: 720px) {
+  .shop-head { flex-wrap: wrap; align-items: center; column-gap: 12px; row-gap: 0; }
+  .shop-head > div:first-child { display: contents; }
+  .shop-head .shop-eb { flex: 0 0 100%; }
+  .shop-head .shop-store { margin: 0 0 0 auto; }
+}
 .shop-store { display: inline-flex; align-items: center; height: 38px; border: 1px solid rgba(255, 255, 255, 0.2); font: 500 14px/1 var(--body); color: var(--muted); }
 .shop-store span { padding: 0 10px 0 12px; white-space: nowrap; }
 .shop-store button { height: 100%; padding: 0 12px; font: 600 14px/1 var(--body); color: var(--muted); border-left: 1px solid rgba(255, 255, 255, 0.12); }

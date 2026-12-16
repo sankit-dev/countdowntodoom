@@ -63,8 +63,18 @@ function Shop() {
       </header>
 
       <main className="shop">
-        <p className="shop-eb">Gear up for Doomsday</p>
-        <h1>Shop</h1>
+        <div className="shop-head">
+          <div>
+            <p className="shop-eb">Gear up for Doomsday</p>
+            <h1>Shop</h1>
+          </div>
+          <div className="shop-store" role="group" aria-label="Shop from">
+            <span>Shop from</span>
+            {(Object.keys(STORES) as Store[]).map((s) => (
+              <button key={s} className={store === s ? "on" : ""} aria-pressed={store === s} onClick={() => switchStore(s)}>{STORES[s].label}</button>
+            ))}
+          </div>
+        </div>
         <p className="shop-sub">Licensed Marvel merch on Amazon, picked for fans on the road to Doomsday.</p>
 
         <input className="shop-search" type="search" placeholder="Search LEGO, comics, figures…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the shop" />
@@ -98,12 +108,6 @@ function Shop() {
               {SORTS.map((s, i) => <option key={s.label} value={i}>{s.label}</option>)}
             </select>
           </label>
-          <div className="shop-store" role="group" aria-label="Shop from">
-            <span>Shop from</span>
-            {(Object.keys(STORES) as Store[]).map((s) => (
-              <button key={s} className={store === s ? "on" : ""} aria-pressed={store === s} onClick={() => switchStore(s)}>{STORES[s].label}</button>
-            ))}
-          </div>
         </div>
 
         {shown.length ? (
