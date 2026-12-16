@@ -3,7 +3,7 @@ import { track } from "../analytics";
 
 // A small "Enjoying the site?" card that slides in at the bottom of the screen
 // once the visitor scrolls down to the footer. It hides again when they scroll
-// back up, and never comes back after they close it or open Support.
+// back up, and never comes back after they close it or tap a support button.
 
 const KEY = "rtd.nudge.done";
 
@@ -24,7 +24,7 @@ export function markNudgeDone() {
   }
 }
 
-export function SupportNudge({ target, onSupport }: { target: RefObject<HTMLElement>; onSupport: () => void }) {
+export function SupportNudge({ target, href }: { target: RefObject<HTMLElement>; href: string }) {
   const [done, setDone] = useState(isDone);
   const [visible, setVisible] = useState(false);
 
@@ -63,7 +63,6 @@ export function SupportNudge({ target, onSupport }: { target: RefObject<HTMLElem
     markNudgeDone();
     setDone(true);
     track("support_open", { from: "nudge" });
-    onSupport();
   };
 
   return (
@@ -72,7 +71,7 @@ export function SupportNudge({ target, onSupport }: { target: RefObject<HTMLElem
       <p className="nudge-title">Enjoying Road to Doomsday?</p>
       <p className="nudge-text">It's free, with no ads. If it helped you get ready, consider chipping in for the hosting.</p>
       <div className="nudge-actions">
-        <button className="nudge-go" onClick={support} tabIndex={visible ? 0 : -1}>Support this site</button>
+        <a className="nudge-go" href={href} target="_blank" rel="noopener noreferrer" onClick={support} tabIndex={visible ? 0 : -1}>Support this site</a>
         <button className="nudge-later" onClick={close} tabIndex={visible ? 0 : -1}>Maybe later</button>
       </div>
     </aside>

@@ -10,10 +10,9 @@ import { TimelineMap } from "./components/TimelineMap";
 import { Drawer } from "./components/Drawer";
 import { Planner } from "./components/Planner";
 import { Story } from "./components/Story";
-import { Support } from "./components/Support";
 import { SupportNudge, markNudgeDone } from "./components/SupportNudge";
 import { VisitorCount } from "./components/VisitorCount";
-import { CONTACT_EMAIL, SPONSORS, SPONSOR_SLOTS, X_HANDLE } from "./support";
+import { COFFEE_URL, CONTACT_EMAIL, SPONSORS, SPONSOR_SLOTS, X_HANDLE } from "./support";
 import { Sigil } from "./components/Sigil";
 import { NavReady, ReadyDock } from "./components/ReadyCta";
 import { PosterProvider } from "./posters";
@@ -40,14 +39,14 @@ export default function App() {
   const [focus, setFocus] = useState<{ id: string; n: number } | null>(null);
   const [watched, setWatched] = useState<Set<string>>(loadWatched);
   const [tier, setTier] = useState<Tier>("essential");
-  const [support, setSupport] = useState(false);
   const [sharing, setSharing] = useState(false);
   const footRef = useRef<HTMLElement>(null);
   // The coffee tab shows in full for a few seconds, then tucks in to just the cup
   // (on phones it is only ever the cup: see .coffee in styles.css).
   const [coffeePeek, setCoffeePeek] = useState(true);
   useEffect(() => { const t = setTimeout(() => setCoffeePeek(false), 4500); return () => clearTimeout(t); }, []);
-  const openSupport = (from: string) => { setSupport(true); markNudgeDone(); track("support_open", { from }); };
+  // Every support button is a link to Buy Me a Coffee; this just records which one was used.
+  const openSupport = (from: string) => { markNudgeDone(); track("support_open", { from }); };
   useScrollMotion();
 
   useEffect(() => {
@@ -130,7 +129,10 @@ export default function App() {
           <a href="#planner">Watch plan</a>
           <a href="./countdown/">Countdown</a>
         </nav>
-        <button className="nav-support" onClick={() => openSupport("nav")}>Support</button>
+        <a className="nav-support" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" onClick={() => openSupport("nav")} aria-label="Buy me a coffee">
+          <CoffeeCup />
+          <span>Buy me a coffee</span>
+        </a>
         <NavReady pct={ready.pct} ticked={watched.size} onGo={() => goReady("nav")} />
         <span className={`nav-count${pastCountdown ? " on" : ""}`} aria-hidden={!pastCountdown}>
           {d > 0 ? (
@@ -182,7 +184,7 @@ export default function App() {
                 <li><a href="./essentials/">The essentials</a></li>
                 <li><a href="./story/">The story so far</a></li>
                 <li><a href="./countdown/">Countdown</a></li>
-                <li><button className="foot-support" onClick={() => openSupport("footer")}>Support this site</button></li>
+                <li><a className="foot-support" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" onClick={() => openSupport("footer")}>Support this site</a></li>
               </ul>
             </nav>
 
@@ -235,23 +237,29 @@ export default function App() {
         onSelect={select}
         onClose={() => setSelected(null)}
       />
-      <ReadyDock pct={ready.pct} ticked={watched.size} onGo={() => goReady("dock")} show={pastTicket && !sharing && !support && !selected && !coach} />
-      <Support open={support} onClose={() => setSupport(false)} />
-      <SupportNudge target={footRef} onSupport={() => setSupport(true)} />
-      <button className={`coffee${coffeePeek ? " peek" : ""}`} onClick={() => openSupport("coffee_tab")} aria-label="Buy me a coffee: keep this site alive">
-        <svg className="coffee-cup" viewBox="0 0 40 48" aria-hidden="true">
-          <path className="coffee-steam" d="M14 9c-2-2 2-4 0-6M20 9c-2-2 2-4 0-6M26 9c-2-2 2-4 0-6" />
-          <path className="coffee-lid" d="M7 13h26l-1.5 5h-23z" />
-          <path className="coffee-body" d="M9 18h22l-3 26H12z" />
-          <path className="coffee-star" d="m20 24.5 1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" />
-        </svg>
+      <ReadyDock pct={ready.pct} ticked={watched.size} onGo={() => goReady("dock")} show={pastTicket && !sharing && !selected && !coach} />
+      <SupportNudge target={footRef} href={COFFEE_URL} />
+      <a className={`coffee${coffeePeek ? " peek" : ""}`} href={COFFEE_URL} target="_blank" rel="noopener noreferrer" onClick={() => openSupport("coffee_tab")} aria-label="Buy me a coffee: keep this site alive">
+        <CoffeeCup />
         <span className="coffee-text"><b>Buy me a coffee</b><small>Keep this site alive</small></span>
-      </button>
+      </a>
       {sharing && (
         <Suspense fallback={null}>
           <ShareCard ready={ready} watched={watched} tier={tier} onClose={() => setSharing(false)} />
         </Suspense>
       )}
     </PosterProvider>
+  );
+}
+
+/** The cup drawn on the coffee tab and the topbar's "Buy me a coffee" button. */
+function CoffeeCup() {
+  return (
+    <svg className="coffee-cup" viewBox="0 0 40 48" aria-hidden="true">
+      <path className="coffee-steam" d="M14 9c-2-2 2-4 0-6M20 9c-2-2 2-4 0-6M26 9c-2-2 2-4 0-6" />
+      <path className="coffee-lid" d="M7 13h26l-1.5 5h-23z" />
+      <path className="coffee-body" d="M9 18h22l-3 26H12z" />
+      <path className="coffee-star" d="m20 24.5 1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" />
+    </svg>
   );
 }

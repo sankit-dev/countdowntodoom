@@ -50,9 +50,8 @@ put `VITE_TMDB_KEY=...` in a `.env.local` file.
 
 ## Support button
 
-Edit `src/support.ts`: paste your Dodo Payments payment link and your wallet
-addresses. Empty entries are hidden. No server is involved — Dodo hosts the
-checkout, and crypto is a plain address with a QR code.
+Every support button (topbar, coffee tab, footer, nudge card) opens the Buy Me
+a Coffee page set as `COFFEE_URL` in `src/support.ts`, in a new tab.
 
 ## Analytics
 
