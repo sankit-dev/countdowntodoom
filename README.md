@@ -48,10 +48,27 @@ Embedded trailers come from TMDB and need a free API key
 it, trailer buttons link to a YouTube search instead. For local development,
 put `VITE_TMDB_KEY=...` in a `.env.local` file.
 
-## Support button
+## Support popup
 
-Every support button (topbar, coffee tab, footer, nudge card) opens the Buy Me
-a Coffee page set as `COFFEE_URL` in `src/support.ts`, in a new tab.
+Every support button (topbar cup, coffee tab, footer, nudge card) opens the
+support popup (`src/components/Support.tsx`): "Buy me a coffee" goes to
+`COFFEE_URL`, and "Pay with UPI" shows a QR code drawn from `UPI_ID` and
+`UPI_NAME`, plus an "Open UPI app" button on phones. All three are set in
+`src/support.ts`.
+
+## Shop
+
+`/shop/` lists Marvel merch as Amazon search links (not single products, so
+nothing goes out of stock). To add, change or remove items, edit
+`src/shop-items.csv`: one row per item, columns separated by `|`:
+
+```
+group | name | blurb | heroes (comma-separated) | Amazon search words
+```
+
+Visitors in India get amazon.in links, everyone else amazon.com; a "Shop from"
+switch lets them change it. The tracking IDs, price ranges and sort options
+are in `src/shop.ts`.
 
 ## Analytics
 

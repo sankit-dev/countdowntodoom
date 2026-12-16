@@ -5,7 +5,7 @@
 // through, with a cookie saying which country it came from.
 import { next, rewrite } from "@vercel/edge";
 
-export const config = { matcher: ["/", "/countdown/"] };
+export const config = { matcher: ["/", "/countdown/", "/shop/"] };
 
 // Vercel tells us which country a visit comes from. We pass it to the page in a
 // cookie so the countdown shows that country's release date (src/release.tsx).

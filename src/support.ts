@@ -1,6 +1,6 @@
 // ── Support ────────────────────────────────────────────────────────────────
 // Every support button on the site (topbar, coffee tab, footer, nudge card)
-// opens this Buy Me a Coffee page in a new tab.
+// opens the support popup; its "Buy me a coffee" button opens this page.
 export const COFFEE_URL = "https://buymeacoffee.com/sankitdev";
 
 // ── Contact and sponsors (footer) ────────────────────────────────────────────
@@ -17,3 +17,10 @@ export interface Sponsor {
 }
 export const SPONSORS: Sponsor[] = [];
 export const SPONSOR_SLOTS = 3;
+
+// ── UPI (shown in the support popup to everyone) ─────────────────────────────
+// The popup draws its own QR code from this, and phones get an "Open UPI app"
+// button with the same details, so the two always match.
+export const UPI_ID = "ankitkotak63@ybl";
+export const UPI_NAME = "Ankit Singh";
+export const UPI_LINK = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&cu=INR`;

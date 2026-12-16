@@ -50,6 +50,17 @@ ${list.map((t) => `<li><a href="${titleHref(t)}" style="color:#8dff6a"><strong>$
 </main>`,
     jsonld: [],
   },
+  shop: {
+    title: "Marvel Merch for Avengers: Doomsday: LEGO, Figures, Comics | Road to Doomsday",
+    description: "Marvel merch for the road to Avengers: Doomsday: LEGO sets, Marvel Legends and Funko figures, the comics behind the film, Blu-rays, clothing and more, on Amazon.",
+    path: "/shop/",
+    body: `<main style="padding:96px 20px;text-align:center;color:#eef3ee;background:#000;font-family:system-ui,sans-serif">
+<h1>Marvel merch for Avengers: Doomsday</h1>
+<p>LEGO, figures, comics, films, clothing and more, on Amazon.</p>
+<p><a href="/watch-order/" style="color:#8dff6a">See the full watch order</a></p>
+</main>`,
+    jsonld: [],
+  },
 };
 
 function head(p: Page) {
@@ -82,7 +93,7 @@ export function seo(): Plugin {
   return {
     name: "road-to-doomsday-seo",
     transformIndexHtml(html, ctx) {
-      const page = ctx.path.includes("countdown") ? PAGES.countdown : PAGES.main;
+      const page = ctx.path.includes("countdown") ? PAGES.countdown : ctx.path.includes("shop") ? PAGES.shop : PAGES.main;
       return html
         .replace(/<title>[\s\S]*?<\/title>\s*/, "")
         .replace(/<meta name="description"[^>]*>\s*/, "")

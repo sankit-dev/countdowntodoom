@@ -49,5 +49,5 @@ function vercelFunctionsInDev(): Plugin {
 export default defineConfig({
   plugins: [react(), seo(), posters(), vercelFunctionsInDev()],
   base: "./",
-  build: { rollupOptions: { input: { main: "index.html", countdown: "countdown/index.html" } } },
+  build: { rollupOptions: { input: { main: "index.html", countdown: "countdown/index.html", shop: "shop/index.html" } } },
 });

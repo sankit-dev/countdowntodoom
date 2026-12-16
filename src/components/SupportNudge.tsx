@@ -24,7 +24,7 @@ export function markNudgeDone() {
   }
 }
 
-export function SupportNudge({ target, href }: { target: RefObject<HTMLElement>; href: string }) {
+export function SupportNudge({ target, onSupport }: { target: RefObject<HTMLElement>; onSupport: () => void }) {
   const [done, setDone] = useState(isDone);
   const [visible, setVisible] = useState(false);
 
@@ -62,7 +62,7 @@ export function SupportNudge({ target, href }: { target: RefObject<HTMLElement>;
   const support = () => {
     markNudgeDone();
     setDone(true);
-    track("support_open", { from: "nudge" });
+    onSupport();
   };
 
   return (
@@ -71,7 +71,7 @@ export function SupportNudge({ target, href }: { target: RefObject<HTMLElement>;
       <p className="nudge-title">Enjoying Road to Doomsday?</p>
       <p className="nudge-text">It's free, with no ads. If it helped you get ready, consider chipping in for the hosting.</p>
       <div className="nudge-actions">
-        <a className="nudge-go" href={href} target="_blank" rel="noopener noreferrer" onClick={support} tabIndex={visible ? 0 : -1}>Support this site</a>
+        <button className="nudge-go" onClick={support} tabIndex={visible ? 0 : -1}>Support this site</button>
         <button className="nudge-later" onClick={close} tabIndex={visible ? 0 : -1}>Maybe later</button>
       </div>
     </aside>
